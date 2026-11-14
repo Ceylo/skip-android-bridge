@@ -1,5 +1,4 @@
 // Copyright 2025–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 import Foundation
 #if os(Android) || ROBOLECTRIC
 import SwiftJNI // for isJNIInitialized (no-JVM fallback in the bundle path)
@@ -651,6 +650,11 @@ public final class BundleAccess {
 
 public func NSLocalizedStringAccess(_ key: String, tableName: String? = nil, bundle: BundleAccess? = nil, value: String? = nil, comment: String) -> String {
     return NSLocalizedString(key, tableName: tableName, bundle: bundle?.bundle, value: value, comment: comment)
+}
+
+/// Formats a `.stringsdict` plural entry, which `skip.foundation.Bundle` loads as an ICU pattern, for `count`.
+public func LocalizedStringWithFormatAccess(_ format: String, count: Int64) -> String {
+    return String.localizedStringWithFormat(format, count)
 }
 
 #endif

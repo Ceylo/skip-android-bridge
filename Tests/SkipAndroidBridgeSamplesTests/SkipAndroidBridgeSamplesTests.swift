@@ -1,5 +1,4 @@
 // Copyright 2024–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 import Foundation
 import SkipBridge
 import SkipAndroidBridge
@@ -115,6 +114,32 @@ final class SkipAndroidBridgeSamplesTests: XCTestCase {
     func testLocalizedStringResource() throws {
         XCTAssertEqual(localizedStringResourceLiteralKey(), "literal")
         XCTAssertEqual(localizedStringResourceInterpolatedKey(), "interpolated %lld!")
+    }
+
+    func testStringLocalized() throws {
+        if isRobolectric {
+            throw XCTSkip("Robolectric on a Darwin host runs Foundation's String(localized:), which does not read the AndroidBundle strings")
+        }
+        XCTAssertEqual(localizedLiteral(), "Hello, World")
+        XCTAssertEqual(localizedLiteralWithPercent(), "Finished (100%)")
+        XCTAssertEqual(localizedInterpolated(name: "Ann", count: 2), "Ann plus 2 others")
+        XCTAssertEqual(localizedInterpolatedUntranslated(count: 5), "5% untranslated")
+        XCTAssertEqual(localizedDefaultValue(name: "Ann"), "Welcome back, Ann")
+        XCTAssertEqual(localizedDynamicKey("Hello"), "Hello, World")
+        XCTAssertEqual(localizedDynamicKey("Missing"), "Missing")
+    }
+
+    func testStringLocalizedPlural() throws {
+        if isRobolectric {
+            throw XCTSkip("Robolectric on a Darwin host runs Foundation's String(localized:), which does not read the AndroidBundle strings")
+        }
+        #if !canImport(Darwin) && !os(Android)
+        throw XCTSkip("swift-corelibs-foundation does not apply .stringsdict plural rules")
+        #else
+        XCTAssertEqual(localizedPlural(count: 0), "No files")
+        XCTAssertEqual(localizedPlural(count: 1), "1 file")
+        XCTAssertEqual(localizedPlural(count: 2), "2 files")
+        #endif
     }
 
     // not working yet…
